@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 import OSLog
 
 struct TileContainerView: View {
-    static let edgePadding: CGFloat = 8
+    static var edgePadding: CGFloat { DockyPreferences.shared.effectiveTileEdgePadding }
     private let tileMutationAnimation: Animation = .easeInOut(duration: 0.18)
     private static let logger = Logger(subsystem: "gt.quintero.Docky", category: "TileDrag")
 
@@ -1876,7 +1876,7 @@ struct TileContainerView: View {
         position: ResolvedDockWindowPosition,
         compactWidgets: Bool = false
     ) -> CGSize {
-        let dividerExtent = tileSize * 0.5
+        let dividerExtent = tileSize * DockyPreferences.shared.effectiveDividerExtentFraction
 
         return switch (position.isVertical, tile.content) {
         case (false, .divider):

@@ -77,7 +77,18 @@ struct MainWindowView: View {
         let radii = chromeCornerRadii
         backgroundFill(radii: radii)
             .background {
-                if !preferences.effectiveDisablesGlassLook,
+                if preferences.effectiveWindowMaterial == .legacyDock {
+                    // Uniform radius, like LiquidGlassChromeView below.
+                    SystemMaterial(
+                        cornerRadius: max(
+                            radii.topLeading, radii.topTrailing,
+                            radii.bottomLeading, radii.bottomTrailing
+                        ),
+                        lightRecipe: "dockLight",
+                        darkRecipe: "dockDark",
+                        hairlineWidth: borderWidth
+                    )
+                } else if !preferences.effectiveDisablesGlassLook,
                    FeatureGate.shared.isAvailable(.liquidGlass),
                    #available(macOS 26.0, *) {
                     // NSGlassEffectView only supports a uniform corner
@@ -109,6 +120,8 @@ struct MainWindowView: View {
                             .inset(by: width / 2)
                             .strokeBorder(Color(nsColor: themeBorder), lineWidth: width)
                     }
+                } else if preferences.effectiveWindowMaterial == .legacyDock {
+                    // SystemMaterial draws its own hairline.
                 } else if !preferences.effectiveDisablesGlassLook {
                     UnevenRoundedRectangle(cornerRadii: radii, style: .continuous)
                         .inset(by: borderWidth / 2)

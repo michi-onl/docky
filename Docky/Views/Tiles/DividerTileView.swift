@@ -11,6 +11,7 @@ struct DividerTileView: View {
     private let dockSettings = DockSettingsService.shared
     @ObservedObject private var layout = DockLayoutService.shared
     @Bindable private var preferences = DockyPreferences.shared
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         GeometryReader { proxy in
@@ -98,7 +99,8 @@ struct DividerTileView: View {
 
         // Flat divider color falls through user → theme → `.primary`.
         let fillColor: Color = preferences.effectiveDividerColor
-            .map(Color.init(nsColor:)) ?? Color.primary
+            .map(Color.init(nsColor:)) ?? legacyDockLine?.color ?? Color.primary
+        let blendMode = preferences.effectiveDividerColor == nil ? legacyDockLine?.blendMode ?? .normal : .normal
 
         Group {
             if let resolvedImage = preferences.resolvedDividerImage(forPositionClass: positionClass),
@@ -107,11 +109,13 @@ struct DividerTileView: View {
             } else if position.isVertical {
                 Rectangle()
                     .fill(fillColor)
+                    .blendMode(blendMode)
                     .frame(height: 1)
                     .padding(.horizontal, lineInset)
             } else {
                 Rectangle()
                     .fill(fillColor)
+                    .blendMode(blendMode)
                     .frame(width: 1)
                     .padding(.vertical, lineInset)
             }
@@ -163,6 +167,15 @@ struct DividerTileView: View {
         default:
             return .center
         }
+    }
+
+    /// The legacy Dock's separator from Apple's Sequoia design kit: it
+    /// darkens the material in light mode and lightens it in dark mode.
+    private var legacyDockLine: (color: Color, blendMode: BlendMode)? {
+        guard preferences.effectiveWindowMaterial == .legacyDock else { return nil }
+        return colorScheme == .dark
+            ? (Color(white: 0.051), .plusLighter)
+            : (Color(white: 0.91), .plusDarker)
     }
 
     private var lineInset: CGFloat {

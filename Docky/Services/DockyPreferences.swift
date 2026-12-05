@@ -510,6 +510,14 @@ enum DockWindowAxisSizing: String, CaseIterable, Identifiable {
     }
 }
 
+/// Theme-only chrome materials (no Settings UI).
+enum DockWindowMaterial: String {
+    /// The macOS 11–15 Dock: CoreMaterial's `dockLight` / `dockDark`
+    /// recipes with a 1pt plus-lighter hairline, per Apple's Sequoia
+    /// design kit.
+    case legacyDock
+}
+
 enum DockBackgroundImageMode: String, CaseIterable, Identifiable {
     case fill
     case sprite
@@ -3080,6 +3088,37 @@ enum LaunchpadSortMode: String, CaseIterable, Codable, Identifiable {
         }
 
         return nil
+    }
+
+    var effectiveWindowMaterial: DockWindowMaterial? {
+        ThemeManager.shared.activeManifest?.appearance.window?.material
+            .flatMap(DockWindowMaterial.init(rawValue:))
+    }
+
+    // Theme-only geometry (no Settings UI), so no user-override layer.
+
+    var effectiveTileContentOffset: CGFloat {
+        ThemeManager.shared.activeManifest?.appearance.tile?.contentOffset ?? 0
+    }
+
+    var effectiveTileEdgePadding: CGFloat {
+        max(0, ThemeManager.shared.activeManifest?.appearance.tile?.edgePadding ?? 8)
+    }
+
+    var effectiveActiveIndicatorOpacity: CGFloat {
+        min(max(ThemeManager.shared.activeManifest?.appearance.indicators?.opacity ?? 0.9, 0), 1)
+    }
+
+    var effectiveDividerExtentFraction: CGFloat {
+        max(0.05, ThemeManager.shared.activeManifest?.appearance.indicators?.divider?.extentFraction ?? 0.5)
+    }
+
+    var effectiveBadgeScale: CGFloat {
+        max(0.25, ThemeManager.shared.activeManifest?.appearance.badge?.scale ?? 1)
+    }
+
+    var effectiveBadgeVerticalOffsetFactor: CGFloat {
+        ThemeManager.shared.activeManifest?.appearance.badge?.verticalOffsetFactor ?? 0.30
     }
 
     var effectiveWindowBackgroundImageMode: DockBackgroundImageMode {

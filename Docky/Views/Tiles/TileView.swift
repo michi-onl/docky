@@ -544,6 +544,7 @@ struct TileView: View {
 
     private var tileBody: some View {
         laidOutContent
+            .offset(contentOffsetVector)
             // Icon-only padding: shrinks the rendered icon without
             // touching the tile's layout box. Sized per theme/user.
             .padding(appliedTileIconPadding)
@@ -563,7 +564,11 @@ struct TileView: View {
             }
             .overlay(alignment: .topTrailing) {
                 if let badgeText {
-                    DockBadgeView(text: badgeText)
+                    DockBadgeView(
+                        text: badgeText,
+                        scale: preferences.effectiveBadgeScale,
+                        verticalOffsetFactor: preferences.effectiveBadgeVerticalOffsetFactor
+                    )
                         .padding(appliedTileIconPadding)
                 }
             }
@@ -774,7 +779,7 @@ struct TileView: View {
             case .dot, .pill, .underline:
                 runningIndicatorShape
                     .frame(width: runningIndicatorSize.width, height: runningIndicatorSize.height)
-                    .foregroundStyle(Color(nsColor: preferences.effectiveActiveIndicatorColor).opacity(0.9))
+                    .foregroundStyle(Color(nsColor: preferences.effectiveActiveIndicatorColor).opacity(preferences.effectiveActiveIndicatorOpacity))
             case .image:
                 if let runningIndicatorImage {
                     // Render the artwork in its natural (horizontal)
@@ -888,6 +893,18 @@ struct TileView: View {
     private var runningIndicatorScale: CGFloat {
         let baseScale = max(0.5, min(1, effectiveTileSize / 48))
         return baseScale * max(0.25, preferences.effectiveActiveIndicatorScale)
+    }
+
+    /// Theme content offset, pointed away from the screen edge.
+    private var contentOffsetVector: CGSize {
+        if case .divider = tile.content { return .zero }
+        let inward = layout.scaled(preferences.effectiveTileContentOffset)
+        switch position {
+        case .top: return CGSize(width: 0, height: inward)
+        case .bottom: return CGSize(width: 0, height: -inward)
+        case .left: return CGSize(width: inward, height: 0)
+        case .right: return CGSize(width: -inward, height: 0)
+        }
     }
 
     private var runningIndicatorOffsetVector: CGSize {

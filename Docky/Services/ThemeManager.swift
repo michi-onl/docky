@@ -428,6 +428,7 @@ import Observation
             backgroundImageMode: prefs.effectiveWindowBackgroundImageMode.rawValue,
             tintColor: prefs.explicitWindowTintColor,
             tintOpacity: prefs.effectiveWindowTintOpacity,
+            material: prefs.effectiveWindowMaterial?.rawValue,
             borderColor: borderColor,
             // Only ship the width when a color is set — otherwise the
             // recipient would see "no border" + a stale width, which

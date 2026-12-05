@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sequoia",
+  "name": "Sequoia",
+  "author": "Docky",
+  "version": "1.0.0",
+  "description": "The Dock from Big Sur through Sequoia, before Liquid Glass: the system's own frosted dock material in light and dark, a hairline edge, small dots under running apps and thin separators. Measured from Apple's macOS Sequoia design kit.",
+  "behavior": {
+    "tileSize": 50
+  },
+  "appearance": {
+    "disablesGlassLook": true,
+    "badge": {
+      "scale": 1.2632,
+      "verticalOffsetFactor": 0.3611
+    },
+    "indicators": {
+      "shape": "dot",
+      "color": { "name": "secondaryLabel" },
+      "opacity": 1,
+      "scale": 1,
+      "offset": -2.75,
+      "divider": {
+        "opacity": 1,
+        "paddingFraction": 0.2,
+        "extentFraction": 0.34,
+        "offset": 1
+      }
+    },
+    "tile": {
+      "clipShape": "rounded",
+      "spacing": 2,
+      "verticalPadding": 7.5,
+      "contentOffset": 2.5,
+      "edgePadding": 5,
+      "iconPadding": 0
+    },
+    "window": {
+      "material": "legacyDock",
+      "clipShape": "rounded",
+      "cornerRadius": 16,
+      "tintOpacity": 0,
+      "contentInsets": { "top": 5, "leading": 5, "bottom": 5, "trailing": 5 }
+    }
+  }
+}

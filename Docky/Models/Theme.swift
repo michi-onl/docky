@@ -120,6 +120,15 @@ struct ThemeAppearance: Codable, Equatable {
     /// corner radius, or inherit the existing
     /// `tileChromeInset`/`tileClipShape` defaults when unset.
     var widgets: ThemeWidgets?
+    /// Size and placement of the red notification badge on app tiles.
+    var badge: ThemeBadge?
+}
+
+struct ThemeBadge: Codable, Equatable {
+    /// Multiplier on the default badge height (0.285 of the tile size).
+    var scale: CGFloat?
+    /// Distance from the tile's top edge, as a fraction of badge height.
+    var verticalOffsetFactor: CGFloat?
 }
 
 struct ThemeWidgets: Codable, Equatable {
@@ -154,6 +163,12 @@ struct ThemeTile: Codable, Equatable {
     /// wants chunky tile boxes (Win10 taskbar feel) without shrinking
     /// the click target / layout cell.
     var iconPadding: CGFloat?
+    /// Moves tile content (icons, widgets) toward the dock's inner edge,
+    /// in points, without moving the running indicator or badge. Lets
+    /// a theme give icons more room on the screen side than above them.
+    var contentOffset: CGFloat?
+    /// Padding before the first and after the last tile, in points.
+    var edgePadding: CGFloat?
     /// How the tile reacts to mouse hover. Each field is optional so
     /// a theme can opt into just one effect (e.g. only `backgroundColor`).
     var hover: ThemeTileHover?
@@ -207,6 +222,11 @@ struct ThemeWindow: Codable, Equatable {
     var backgroundImageMode: String?
     var tintColor: ThemeColor?
     var tintOpacity: CGFloat?
+    /// Raw value of `DockWindowMaterial` (e.g. "legacyDock"). Replaces
+    /// the dock chrome's glass backdrop and border with a built-in
+    /// material; set `disablesGlassLook` too so tiles and widgets
+    /// drop their glass outlines to match.
+    var material: String?
     /// Optional outline color drawn around the chrome's clip shape.
     /// When `nil` the default glass border (or no border, when glass
     /// is disabled) is preserved.
@@ -237,6 +257,8 @@ struct ThemeIndicators: Codable, Equatable {
     var color: ThemeColor?
     var offset: CGFloat?
     var scale: CGFloat?
+    /// Opacity applied to dot / pill / underline indicators. Defaults to 0.9.
+    var opacity: CGFloat?
     var divider: ThemeDivider?
 }
 
@@ -253,6 +275,9 @@ struct ThemeDivider: Codable, Equatable {
     var offset: CGFloat?
     var imageScale: CGFloat?
     var opacity: CGFloat?
+    /// Divider tile length along the dock, as a fraction of tile size.
+    /// Defaults to 0.5.
+    var extentFraction: CGFloat?
     /// Flat-color fill used when no divider image is supplied. When
     /// `nil` the divider falls back to SwiftUI's `.primary` color.
     var color: ThemeColor?
