@@ -52,40 +52,29 @@ struct AppFolderTileView: View {
         }
     }
 
-    private var groupedOpenedAppSpan: Int {
-        max(openedAppCount, 0) + 1
-    }
-
-    private var tileSize: CGFloat {
-        layout.scaled(dockSettings.displayTileSize)
-    }
-
     private var position: ResolvedDockWindowPosition {
         preferences.windowPosition.resolved(systemOrientation: dockSettings.orientation)
     }
 
-    private var groupedOpenedBackdropExtent: CGFloat {
-        (CGFloat(groupedOpenedAppSpan) * tileSize) - 4
+    /// Same gap between the backdrop and the folder and opened app icons
+    /// on every side.
+    private static let groupedOpenedBackdropPadding: CGFloat = 4
+
+    /// Distance from the folder's content to the last opened app's
+    /// content. Opened apps follow the folder one tile plus one tile
+    /// spacing apart and get the same chrome inset, so their icons line
+    /// up with the folder's content box.
+    private var groupedOpenedBackdropTrailingShift: CGFloat {
+        let step = layout.scaled(dockSettings.displayTileSize) + layout.scaled(preferences.effectiveTileSpacing)
+        return CGFloat(max(openedAppCount, 0)) * step
     }
 
-    private var groupedOpenedBackdropOffset: CGFloat {
-        (groupedOpenedBackdropExtent / 2) - (tileSize / 2) - 2
-    }
-
-    private var groupedOpenedBackdropHorizontalXOffset: CGFloat {
-        groupedOpenedBackdropOffset + (position == .bottom ? 3 : 0)
-    }
-
-    private func groupedOpenedBackdropCrossAxisExtent(in size: CGSize) -> CGFloat? {
-        guard position.isVertical else {
-            return nil
-        }
-
-        return size.width + 8
-    }
-
-    private var groupedOpenedBackdropVerticalYOffset: CGFloat {
-        position.isVertical ? 3 : 0
+    private func groupedOpenedBackdropSize(in size: CGSize) -> CGSize {
+        let padding = Self.groupedOpenedBackdropPadding * 2
+        let shift = groupedOpenedBackdropTrailingShift
+        return position.isVertical
+            ? CGSize(width: size.width + padding, height: size.height + shift + padding)
+            : CGSize(width: size.width + shift + padding, height: size.height + padding)
     }
 
     private var isInlineExpanded: Bool {
@@ -125,15 +114,13 @@ struct AppFolderTileView: View {
                 .background(
                     Color.primary.opacity(showsBackdrop ? 0.2 : 0)
                         .clipShape(.rect(cornerRadius: cornerRadius, style: .continuous))
-                        .padding(.top, position.isVertical ? 0 : -4)
-                        .padding(.bottom, position.isVertical ? 0 : -3)
                         .frame(
-                            width: position.isVertical ? groupedOpenedBackdropCrossAxisExtent(in: geo.size) : groupedOpenedBackdropExtent,
-                            height: position.isVertical ? groupedOpenedBackdropExtent : nil
+                            width: groupedOpenedBackdropSize(in: geo.size).width,
+                            height: groupedOpenedBackdropSize(in: geo.size).height
                         )
                         .offset(
-                            x: position.isVertical ? 0 : groupedOpenedBackdropHorizontalXOffset,
-                            y: position.isVertical ? groupedOpenedBackdropOffset + groupedOpenedBackdropVerticalYOffset : 0
+                            x: position.isVertical ? 0 : groupedOpenedBackdropTrailingShift / 2,
+                            y: position.isVertical ? groupedOpenedBackdropTrailingShift / 2 : 0
                         )
                 )
         }
